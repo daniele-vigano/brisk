@@ -99,7 +99,8 @@ final class RulesNoDrawFinishTest extends TestCase
         self::assertFalse($table->game_init_called);
     }
 
-    public function testAbandonAtTwoPointsAdvancesWithoutChangingDealer(): void
+    #[DataProvider('abandonAllowedPoints')]
+    public function testAbandonAtTwoOrFewerPointsAdvancesWithoutChangingDealer(int $handPoints): void
     {
         $table = $this->createTable();
         $users = [
@@ -108,7 +109,7 @@ final class RulesNoDrawFinishTest extends TestCase
             $this->createUser('player-2', 'code-2'),
         ];
         $user = $users[1];
-        $user->handpt = 2;
+        $user->handpt = $handPoints;
         $user->table_pos = 1;
         $brisk = (object) ['user' => $users];
         $rules = $this->createRules($table);
@@ -124,6 +125,14 @@ final class RulesNoDrawFinishTest extends TestCase
         self::assertSame(0, $table->game_next_delta);
         self::assertSame(0, $table->mazzo);
         self::assertTrue($table->game_init_called);
+    }
+
+    public static function abandonAllowedPoints(): array
+    {
+        return [
+            'one point' => [1],
+            'two points' => [2],
+        ];
     }
 
     private function createRules($table): Rules_no_draw
