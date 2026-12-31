@@ -11,13 +11,16 @@ function log_wr($message): void
 {
 }
 
-// Loading the rules declares game classes whose base behavior this test does not use.
-class Table
+function xcapelt($value)
+{
+    return $value;
+}
+
+function log_legal(...$arguments): void
 {
 }
 
-class User
-{
-}
+require_once __DIR__ . '/Table.php';
+require_once __DIR__ . '/User.php';
 
 require_once $rulesDirectory . '/rules.phh';
