@@ -66,6 +66,43 @@ final class RulesNoDrawTest extends TestCase
         ];
     }
 
+    #[DataProvider('cardCallCases')]
+    public function testCardCallMustExceedCurrentCard(int $currentCard, int $newCard, bool $expectedResult): void
+    {
+        $table = (object) [
+            'gstart' => 0,
+            'asta_card' => $currentCard,
+            'asta_pnt' => 60,
+        ];
+        $user = (object) ['asta_card' => -1];
+        $message = '';
+        $brisk = null;
+        $rules = new Rules_no_draw($table);
+
+        self::assertSame(
+            $expectedResult,
+            $rules->rules_asta($brisk, 0, BIN5_RULES_ASTA, $user, $message, $newCard, 0)
+        );
+
+        if ($expectedResult) {
+            self::assertSame($newCard, $table->asta_card);
+            self::assertSame($newCard, $user->asta_card);
+        } else {
+            self::assertSame($currentCard, $table->asta_card);
+            self::assertSame(-1, $user->asta_card);
+        }
+    }
+
+    public static function cardCallCases(): array
+    {
+        return [
+            'can call the first card' => [-1, 0, true],
+            'cannot repeat the current card' => [4, 4, false],
+            'can raise the current card by one' => [4, 5, true],
+            'can call the highest card' => [7, 8, true],
+        ];
+    }
+
     #[DataProvider('gameResultCases')]
     public function testGameResult(int $bidPoints, int $pointsMade, int $expectedResult): void
     {
