@@ -7,3 +7,5 @@ web/briskin5/players-corr.php
 !.env.example
 .DS_Store
 .idea/
+/vendor/
+/.phpunit.cache/

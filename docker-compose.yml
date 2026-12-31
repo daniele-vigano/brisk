@@ -46,6 +46,7 @@ services:
       context: ..
       dockerfile: brisk/docker/php.Dockerfile
       args: *brisk-build-args
+    working_dir: /opt/project
     command:
       - sh
       - -c
@@ -60,6 +61,7 @@ services:
         unset DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD BRISK_CRYPT_KEY BRISK_ALARM_PASSWORD BRISK_PLAYERS_N BRISK_CARD_HAND BRISK_ADMIN_LOGIN BRISK_ADMIN_PASSWORD BRISK_ADMIN_EMAIL &&
         exec php-fpm -F
     volumes:
+      - .:/opt/project
       - brisk-web:/var/www/html
       - brisk-state:/var/lib/brisk
     environment:
