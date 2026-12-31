@@ -103,6 +103,96 @@ final class RulesNoDrawTest extends TestCase
         ];
     }
 
+    #[DataProvider('nextAuctionCases')]
+    public function testNextAuctionDependsOnRemainingPlayersAndMaximumBid(
+        int $remainingPlayers,
+        int $maxCard,
+        int $currentCard,
+        int $currentBid,
+        bool $expectedResult
+    ): void {
+        $table = (object) [
+            'asta_pla_n' => $remainingPlayers,
+            'asta_card' => $currentCard,
+            'asta_pnt' => $currentBid,
+        ];
+        $brisk = null;
+        $rules = new Rules_no_draw($table);
+
+        self::assertSame(
+            $expectedResult,
+            $rules->rules_nextauct($brisk, 0, BIN5_RULES_NEXTAUCT, null, $maxCard)
+        );
+    }
+
+    public static function nextAuctionCases(): array
+    {
+        return [
+            'continues with one player when no card was played' => [1, -1, 0, 60, true],
+            'stops when only one player remains after a card' => [1, 3, 3, 60, false],
+            'continues when multiple players remain after a card' => [2, 3, 3, 60, true],
+            'stops after the maximum two-call bid' => [3, 3, 9, 120, false],
+        ];
+    }
+
+    #[DataProvider('chooseTrumpCases')]
+    public function testOnlyAuctionWinnerCanChooseAValidTrump(
+        int $auctionWinner,
+        int $userPosition,
+        int $trumpCard,
+        bool $expectedResult
+    ): void {
+        $table = (object) ['asta_win' => $auctionWinner];
+        $user = (object) ['table_pos' => $userPosition];
+        $message = '';
+        $brisk = null;
+        $rules = new Rules_no_draw($table);
+
+        self::assertSame(
+            $expectedResult,
+            $rules->rules_checkchoose(
+                $brisk,
+                0,
+                BIN5_RULES_CHECKCHOOSE,
+                $user,
+                $message,
+                $trumpCard
+            )
+        );
+    }
+
+    public static function chooseTrumpCases(): array
+    {
+        return [
+            'winner can choose the first card' => [2, 2, 0, true],
+            'winner can choose the last valid card' => [2, 2, 39, true],
+            'winner cannot choose a negative card' => [2, 2, -1, false],
+            'winner cannot choose a card outside the deck' => [2, 2, 40, false],
+            'another player cannot choose the trump' => [2, 1, 10, false],
+            'no one can choose before the auction has a winner' => [-1, 2, 10, false],
+        ];
+    }
+
+    public function testPassingAuctionMarksCurrentPlayerAndDecrementsRemainingPlayers(): void
+    {
+        $table = (object) [
+            'gstart' => 1,
+            'asta_pla' => [true, true, true],
+            'asta_pla_n' => 3,
+        ];
+        $user = (object) ['asta_card' => 4];
+        $message = '';
+        $brisk = null;
+        $rules = new Rules_no_draw($table);
+
+        self::assertTrue(
+            $rules->rules_asta($brisk, 0, BIN5_RULES_ASTA, $user, $message, -1, 0)
+        );
+        self::assertSame([true, false, true], $table->asta_pla);
+        self::assertSame(2, $table->asta_pla_n);
+        self::assertSame(-1, $user->asta_card);
+    }
+
     #[DataProvider('gameResultCases')]
     public function testGameResult(int $bidPoints, int $pointsMade, int $expectedResult): void
     {
@@ -118,6 +208,8 @@ final class RulesNoDrawTest extends TestCase
             'below the bid loses' => [71, 70, -1],
             'exactly the bid wins' => [71, 71, 1],
             'above the bid wins' => [71, 72, 1],
+            'below a 61-point bid loses' => [61, 60, -1],
+            'exactly a 61-point bid wins without a draw' => [61, 61, 1],
         ];
     }
 
