@@ -24,6 +24,48 @@ final class RulesNoDrawTest extends TestCase
         self::assertSame(71, $table->asta_pnt);
     }
 
+    #[DataProvider('twoCallBoundaryCases')]
+    public function testTwoCallMustExceedPreviousBidAndNotExceed120(
+        int $previousBid,
+        int $newBid,
+        bool $expectedResult
+    ): void {
+        $table = (object) [
+            'gstart' => 0,
+            'asta_card' => 9,
+            'asta_pnt' => $previousBid,
+        ];
+        $user = (object) ['asta_card' => -1];
+        $message = '';
+        $brisk = null;
+        $rules = new Rules_no_draw($table);
+
+        self::assertSame(
+            $expectedResult,
+            $rules->rules_asta($brisk, 0, BIN5_RULES_ASTA, $user, $message, 9, $newBid)
+        );
+
+        if ($expectedResult) {
+            self::assertSame($newBid, $table->asta_pnt);
+            self::assertSame($newBid, $user->asta_pnt);
+        } else {
+            self::assertSame($previousBid, $table->asta_pnt);
+            self::assertObjectNotHasProperty('asta_pnt', $user);
+        }
+    }
+
+    public static function twoCallBoundaryCases(): array
+    {
+        return [
+            'cannot call 60 when no bid has passed 60' => [60, 60, false],
+            'can call 61 when no bid has passed 60' => [60, 61, true],
+            'must raise an existing bid' => [71, 71, false],
+            'can raise an existing bid by one' => [71, 72, true],
+            'can call the maximum 120' => [119, 120, true],
+            'cannot exceed the maximum 120' => [119, 121, false],
+        ];
+    }
+
     #[DataProvider('gameResultCases')]
     public function testGameResult(int $bidPoints, int $pointsMade, int $expectedResult): void
     {
