@@ -1,0 +1,16 @@
+parameters:
+    level: 3
+    paths:
+        - web/briskin5/Obj/rules.phh
+        - web/briskin5/Obj/rules_base.phh
+        - web/briskin5/Obj/rules_old_rules.phh
+        - web/briskin5/Obj/rules_no_draw.phh
+        - web/briskin5/Obj/rules_together17.phh
+    bootstrapFiles:
+        - tests/bootstrap.php
+        - tests/phpstan-config.php
+        - tests/BriskDB.php
+        - tests/xcape.php
+    fileExtensions:
+        - php
+        - phh
