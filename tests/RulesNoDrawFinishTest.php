@@ -37,22 +37,7 @@ final class RulesNoDrawFinishTest extends TestCase
         ];
         $brisk = (object) ['user' => $users];
         $actingUser = $users[0];
-        $rules = new class($table) extends Rules_no_draw {
-            public static function game_description(
-                $act,
-                $form,
-                $old_mult,
-                $win = -1,
-                $win_name = '?1?',
-                $fri = -1,
-                $fri_name = '?2?',
-                $old_pnt = -1,
-                $old_asta_pnt = -1,
-                $old_tourn_pts = -1
-            ) {
-                return '';
-            }
-        };
+        $rules = $this->createRules($table);
 
         self::assertTrue(
             $rules->engine($brisk, 0, BIN5_RULES_FINISH, $actingUser)
@@ -72,6 +57,93 @@ final class RulesNoDrawFinishTest extends TestCase
         self::assertSame(0, $table->mult);
         self::assertSame(1, $table->game_next_delta);
         self::assertTrue($table->game_init_called);
+    }
+
+    public function testAllPassIncrementsMultiplierAndAdvancesGame(): void
+    {
+        $table = $this->createTable();
+        $users = [
+            $this->createUser('player-0', 'code-0'),
+            $this->createUser('player-1', 'code-1'),
+            $this->createUser('player-2', 'code-2'),
+        ];
+        $brisk = (object) ['user' => $users];
+        $rules = $this->createRules($table);
+
+        self::assertTrue(
+            $rules->engine($brisk, 0, BIN5_RULES_ALLPASS, $users[0])
+        );
+        self::assertSame(BIN5_RULES_ALLPASS, $table->old_act);
+        self::assertSame(-1, $table->old_asta_win);
+        self::assertSame(0, $table->old_pnt);
+        self::assertSame(1, $table->old_mult);
+        self::assertSame(2, $table->mult);
+        self::assertSame(1, $table->game_next_delta);
+        self::assertSame(1, $table->mazzo);
+        self::assertTrue($table->game_init_called);
+    }
+
+    public function testAbandonIsRejectedWhenPlayerHasMoreThanTwoPoints(): void
+    {
+        $table = $this->createTable();
+        $user = $this->createUser('player', 'code');
+        $user->handpt = 3;
+        $brisk = (object) ['user' => [$user]];
+        $rules = $this->createRules($table);
+
+        self::assertFalse(
+            $rules->engine($brisk, 0, BIN5_RULES_ABANDON, $user)
+        );
+        self::assertSame(1, $table->mult);
+        self::assertNull($table->game_next_delta);
+        self::assertFalse($table->game_init_called);
+    }
+
+    public function testAbandonAtTwoPointsAdvancesWithoutChangingDealer(): void
+    {
+        $table = $this->createTable();
+        $users = [
+            $this->createUser('player-0', 'code-0'),
+            $this->createUser('player-1', 'code-1'),
+            $this->createUser('player-2', 'code-2'),
+        ];
+        $user = $users[1];
+        $user->handpt = 2;
+        $user->table_pos = 1;
+        $brisk = (object) ['user' => $users];
+        $rules = $this->createRules($table);
+
+        self::assertTrue(
+            $rules->engine($brisk, 0, BIN5_RULES_ABANDON, $user)
+        );
+        self::assertSame(BIN5_RULES_ABANDON, $table->old_act);
+        self::assertSame(1, $table->old_asta_win);
+        self::assertSame(0, $table->old_pnt);
+        self::assertSame(1, $table->old_mult);
+        self::assertSame(2, $table->mult);
+        self::assertSame(0, $table->game_next_delta);
+        self::assertSame(0, $table->mazzo);
+        self::assertTrue($table->game_init_called);
+    }
+
+    private function createRules($table): Rules_no_draw
+    {
+        return new class($table) extends Rules_no_draw {
+            public static function game_description(
+                $act,
+                $form,
+                $old_mult,
+                $win = -1,
+                $win_name = '?1?',
+                $fri = -1,
+                $fri_name = '?2?',
+                $old_pnt = -1,
+                $old_asta_pnt = -1,
+                $old_tourn_pts = -1
+            ) {
+                return '';
+            }
+        };
     }
 
     private function createTable(): object
@@ -102,6 +174,12 @@ final class RulesNoDrawFinishTest extends TestCase
             public $game_next_delta = null;
             public $game_init_called = false;
 
+            public function mult_inc($value): void
+            {
+                $this->old_mult = $this->mult;
+                $this->mult += $value;
+            }
+
             public function mult_set($value): void
             {
                 $this->old_mult = $this->mult;
@@ -127,6 +205,8 @@ final class RulesNoDrawFinishTest extends TestCase
         return new class($name, $code) {
             public $table_orig = TABLES_APPR_N;
             public $ip = '127.0.0.1';
+            public $handpt = 0;
+            public $table_pos = 0;
 
             public function __construct(public string $name, private string $code)
             {
