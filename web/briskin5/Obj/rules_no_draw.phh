@@ -22,6 +22,8 @@
  *
  */
 
+use Brisk\Domain\Game\Outcome\HandOutcomeEvaluator;
+
 require_once("briskin5.phh");
 require_once("rules_base.phh");
 
@@ -34,10 +36,7 @@ class Rules_no_draw extends Rules_old_rules {
 
     static function game_result($asta_pnt, $pnt)
     {
-        if ($pnt >= $asta_pnt)
-            return (1);
-        else
-            return (-1);
+        return (HandOutcomeEvaluator::evaluateWithoutDraw($asta_pnt, $pnt));
     }
 
 } // class Rules_no_draw

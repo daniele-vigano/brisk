@@ -23,6 +23,7 @@
  */
 
 require_once(__DIR__ . '/src/Domain/Game/Scoring/ScoreCalculator.php');
+require_once(__DIR__ . '/src/Domain/Game/Outcome/HandOutcomeEvaluator.php');
 
 define('BRISK_CONF', "brisk.conf.pho");
 define('FTOK_PATH', "/var/lib/brisk");

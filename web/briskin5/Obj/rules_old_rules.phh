@@ -23,6 +23,7 @@
  */
 
 use Brisk\Domain\Game\Scoring\ScoreCalculator;
+use Brisk\Domain\Game\Outcome\HandOutcomeEvaluator;
 
 require_once("briskin5.phh");
 require_once("rules_base.phh");
@@ -64,21 +65,11 @@ class Rules_old_rules extends Rules {
 
     static function game_result($asta_pnt, $pnt)
     {
-        $sixty = (BIN5_PLAYERS_N == 3 ? 30 : 60);
-        if ($asta_pnt == 61) {
-            if ($pnt > $sixty)
-                return (1);
-            else if ($pnt == $sixty)
-                return (0);
-            else
-                return (-1);
-        }
-        else {
-            if ($pnt >= $asta_pnt)
-                return (1);
-            else
-                return (-1);
-        }
+        return (HandOutcomeEvaluator::evaluateWithDraw(
+            $asta_pnt,
+            $pnt,
+            BIN5_PLAYERS_N
+        ));
     }
 
     function rules_asta(&$bri, $curtime, $action, $user, &$ret_s, $a_card, $a_pnt)
