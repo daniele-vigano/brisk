@@ -6,6 +6,7 @@ parameters:
         - web/briskin5/Obj/rules_old_rules.phh
         - web/briskin5/Obj/rules_no_draw.phh
         - web/briskin5/Obj/rules_together17.phh
+        - src/Domain/Game/Scoring/ScoreCalculator.php
     bootstrapFiles:
         - tests/bootstrap.php
         - tests/phpstan-config.php

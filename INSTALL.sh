@@ -1138,6 +1138,17 @@ for i in $(find web "${find_names[@]}" | sed 's/^....//g'); do
     install -m 644 "web/$i" "${web_path}__/$i"
 done
 
+# New domain code is served only through Obj, which is denied by both Apache
+# and nginx configurations.
+if [ -d src ]; then
+    for i in $(find src -type d); do
+        install -d "${web_path}__/Obj/$i"
+    done
+    for i in $(find src -type f -name '*.php'); do
+        install -m 644 "$i" "${web_path}__/Obj/$i"
+    done
+fi
+
 # The pages of webtest/ are laboratory tools, installed only with -x: they
 # write what they are asked into the page as it comes, and on a production
 # site a link to one of them would run its own code in the pages of brisk.

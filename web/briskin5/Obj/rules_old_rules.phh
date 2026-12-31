@@ -22,6 +22,8 @@
  *
  */
 
+use Brisk\Domain\Game\Scoring\ScoreCalculator;
+
 require_once("briskin5.phh");
 require_once("rules_base.phh");
 
@@ -54,7 +56,11 @@ class Rules_old_rules extends Rules {
 
     static function s_point_calc($pnt_done, $mult, $pnt_req, $is_allpoints)
     {
-        return ($pnt_done * static::s_multer($mult, $pnt_req) * ($is_allpoints ? 2 : 1));
+        return (ScoreCalculator::calculate(
+            $pnt_done,
+            static::s_multer($mult, $pnt_req),
+            $is_allpoints
+        ));
     }
 
     function multer($is_new)

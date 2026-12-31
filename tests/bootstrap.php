@@ -2,6 +2,8 @@
 
 $rulesDirectory = dirname(__DIR__) . '/web/briskin5/Obj';
 
+require_once dirname(__DIR__) . '/vendor/autoload.php';
+
 set_include_path($rulesDirectory . PATH_SEPARATOR . get_include_path());
 
 defined('PROXY_PATH') || define('PROXY_PATH', sys_get_temp_dir());
