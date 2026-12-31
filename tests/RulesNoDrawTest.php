@@ -41,4 +41,43 @@ final class RulesNoDrawTest extends TestCase
             'above the bid wins' => [71, 72, 1],
         ];
     }
+
+    #[DataProvider('multiplierCases')]
+    public function testBidPointsDetermineMultiplier(int $bidPoints, int $expectedMultiplier): void
+    {
+        self::assertSame($expectedMultiplier, Rules_no_draw::asta2mult($bidPoints));
+    }
+
+    public static function multiplierCases(): array
+    {
+        return [
+            'at 70' => [70, 1],
+            'at 71' => [71, 2],
+            'at 80' => [80, 2],
+            'at 81' => [81, 3],
+            'at 90' => [90, 3],
+            'at 91' => [91, 4],
+            'at 100' => [100, 4],
+            'at 101' => [101, 5],
+            'at 110' => [110, 5],
+            'at 111' => [111, 6],
+        ];
+    }
+
+    #[DataProvider('pointCalculationCases')]
+    public function testPointCalculation(int $pointsMade, int $multiplier, int $bidPoints, bool $allPoints, int $expectedPoints): void
+    {
+        self::assertSame(
+            $expectedPoints,
+            Rules_no_draw::s_point_calc($pointsMade, $multiplier, $bidPoints, $allPoints)
+        );
+    }
+
+    public static function pointCalculationCases(): array
+    {
+        return [
+            'normal score' => [10, 2, 71, false, 80],
+            'all-points score doubles' => [10, 2, 71, true, 160],
+        ];
+    }
 }
