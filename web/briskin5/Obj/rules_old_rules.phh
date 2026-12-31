@@ -36,27 +36,16 @@ class Rules_old_rules extends Rules {
 
     static function asta2mult($asta_pnt)
     {
-        if ($asta_pnt > 110)
-            return (6);
-        else if ($asta_pnt > 100)
-            return (5);
-        else if ($asta_pnt > 90)
-            return (4);
-        else if ($asta_pnt > 80)
-            return (3);
-        else if ($asta_pnt > 70)
-            return (2);
-        else
-            return (1);
+        return (ScoreCalculator::bidMultiplierForPoints($asta_pnt));
     }
     static function s_multer($mult, $pnt)
     {
-        return (pow(2, $mult) * static::asta2mult($pnt));
+        return (ScoreCalculator::calculateScoreMultiplier($mult, static::asta2mult($pnt)));
     }
 
     static function s_point_calc($pnt_done, $mult, $pnt_req, $is_allpoints)
     {
-        return (ScoreCalculator::calculate(
+        return (ScoreCalculator::calculateHandScore(
             $pnt_done,
             static::s_multer($mult, $pnt_req),
             $is_allpoints

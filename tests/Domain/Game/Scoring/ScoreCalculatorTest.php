@@ -8,13 +8,31 @@ use PHPUnit\Framework\TestCase;
 
 final class ScoreCalculatorTest extends TestCase
 {
-    #[DataProvider('calculationCases')]
-    public function testCalculate(int $points, int|float $multiplier, bool $allPoints, int|float $expected): void
+    #[DataProvider('scoreMultiplierCases')]
+    public function testCalculateScoreMultiplier(int $doublingLevel, int $bidMultiplier, int|float $expected): void
     {
         self::assertSame(
             $expected,
-            ScoreCalculator::calculate($points, $multiplier, $allPoints)
+            ScoreCalculator::calculateScoreMultiplier($doublingLevel, $bidMultiplier)
         );
+    }
+
+    #[DataProvider('calculationCases')]
+    public function testCalculateHandScore(int $signedPoints, int|float $scoreMultiplier, bool $allPoints, int|float $expected): void
+    {
+        self::assertSame(
+            $expected,
+            ScoreCalculator::calculateHandScore($signedPoints, $scoreMultiplier, $allPoints)
+        );
+    }
+
+    public static function scoreMultiplierCases(): array
+    {
+        return [
+            'no additional multiplier' => [0, 1, 1],
+            'one doubling step' => [1, 2, 4],
+            'multiple doubling steps' => [2, 3, 12],
+        ];
     }
 
     public static function calculationCases(): array
