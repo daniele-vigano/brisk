@@ -13,6 +13,27 @@ final class RulesTogether17Test extends TestCase
         self::assertSame($minimumPoints, $rules->min_tourn_points($bidPoints));
     }
 
+    public function testAcceptsHandAtMinimumTournamentPoints(): void
+    {
+        $rules = new Rules_together17(null);
+        $message = '';
+
+        self::assertTrue($rules->check_tourn_points(19, 71, 0, $message));
+        self::assertSame('', $message);
+    }
+
+    public function testRejectsHandBelowMinimumTournamentPoints(): void
+    {
+        $rules = new Rules_together17(null);
+        $message = '';
+
+        self::assertFalse($rules->check_tourn_points(18, 71, 0, $message));
+        self::assertSame(
+            'Hai chiamato un due di coppe a 71 ma in mano per quel seme hai 18 punti-torneo, non puoi.',
+            $message
+        );
+    }
+
     public static function tournamentPointThresholds(): array
     {
         return [
